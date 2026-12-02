@@ -1,0 +1,93 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>온동네 디자인 시스템 · 스타일 보드</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"><style>
+:root{--cream:#FBF5F1;--brown:#502A15;--orange:#F95700;--beige:#E5C39D;--green:#8DA432;--hero:#FFF0D4;--ink:#241108}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font:16px/1.65 "Pretendard Variable",Pretendard,system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:28px 40px 48px}h1,h2,h3,p{margin:0}h1{font-size:30px;font-weight:800;letter-spacing:-.04em}h2{font-size:22px;font-weight:800;letter-spacing:-.04em}h3{font-size:22px;font-weight:700;line-height:1.35}small{font-size:14px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}header p{font-size:14px}.palette{display:grid;grid-template-columns:repeat(11,1fr);gap:10px;margin:12px 0 22px}.swatch{height:50px;border-radius:12px;border:1px solid #502a1515}.color strong,.color small{display:block;font-size:12px;line-height:1.45}.color strong{font-size:13px;margin-top:6px}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}.type{border-radius:38px;background:var(--orange);color:var(--hero);padding:28px;min-height:290px}.type .meta{font-size:14px;margin-bottom:14px}.hero-sample{font-size:64px;line-height:1.15;font-weight:900;letter-spacing:-.055em}.hero-sample span{font-size:96px;line-height:1.13}.type small{display:block;margin-top:12px}.components{padding:24px;background:#FFF1CF;border-radius:38px}.buttons{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}button{line-height:1.25;font-family:inherit;font-size:16px;font-weight:800;min-height:56px;padding:12px 26px;border-radius:999px;cursor:pointer}.primary{background:var(--orange);color:var(--ink);border:2px solid var(--orange)}.secondary{background:transparent;color:var(--brown);border:2px solid var(--brown)}button:hover{text-decoration:underline}button:focus-visible{outline:2px solid var(--brown);outline-offset:3px}.on-orange{background:var(--orange);border-radius:22px;padding:16px}.on-orange .primary{background:var(--brown);border-color:var(--brown);color:var(--hero)}.on-orange .secondary{background:var(--hero);border-color:var(--hero);color:var(--brown)}.on-orange button:focus-visible{outline-color:var(--hero)}.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-top:20px}.panel{background:#fffaf4;padding:24px;border-radius:28px}.panel p{margin-top:10px}.card{padding:24px;border-radius:28px;background:#F5F5F5;box-shadow:0 6px 0 var(--beige)}.image-demo{height:68px;border-radius:22px;background:#EDF3D8;margin-bottom:14px;display:flex;align-items:center;justify-content:center;color:var(--brown);font-size:14px}.tone{background:#EDF3D8}.tone blockquote{font-size:22px;line-height:1.4;font-weight:700;margin:12px 0}.layout-rule{display:flex;gap:12px;margin-top:14px}.layout-rule span{background:#FFF1CF;padding:10px;border-radius:12px;flex:1;font-size:14px}details{margin-top:28px;border-top:1px solid var(--beige);padding-top:18px}summary{cursor:pointer;font-weight:700}pre{white-space:pre-wrap;font-size:15px;line-height:1.7;font-family:inherit;max-width:100%;padding-top:16px}a{color:inherit}@media(max-width:1100px){.palette{grid-template-columns:repeat(6,1fr)}.grid{grid-template-columns:1fr}}@media(max-width:767px){main{padding:24px 20px}.palette{grid-template-columns:repeat(3,1fr)}header{display:block}.bottom{grid-template-columns:1fr}.type{padding:24px}.hero-sample{font-size:30px}.hero-sample span{font-size:46px}button{min-height:48px}.grid{gap:16px}}
+
+header a { font-size: 14px; }
+.type { text-align: center; }
+.type .meta, .type small {
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--brown);
+  color: var(--hero);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+.type small { margin: 16px auto 0; }
+.hero-sample { word-break: keep-all; overflow-wrap: anywhere; }
+.components h2, .panel h2 { font-size: 36px; line-height: 1.25; }
+.image-demo { height: 136px; overflow: hidden; }
+.image-demo img { width: 100%; height: 100%; object-fit: contain; }
+.panel { background: #FFF1CF; }
+.tone { background: #EDF3D8; }
+pre { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .components h2, .panel h2 { font-size: 28px; }
+  h3 { font-size: 20px; }
+}
+</style></head><body><main><header><div><h1>온동네 스타일 보드</h1><p>밝은 오렌지 · 따뜻한 브라운 라인 · 반려견과 이웃의 연결</p></div><a href="../docs/04-site-design-system.md">규칙 문서 열기</a></header><section aria-label="컬러 팔레트"><h2>컬러의 역할</h2><div class="palette"><div class="color"><div class="swatch" style="background:#F95700"></div><strong>브랜드 오렌지</strong><small>#F95700<br>히어로·주요 행동·선택</small></div><div class="color"><div class="swatch" style="background:#502A15"></div><strong>브랜드 브라운</strong><small>#502A15<br>기본 글자·테두리</small></div><div class="color"><div class="swatch" style="background:#E5C39D"></div><strong>브랜드 베이지</strong><small>#E5C39D<br>구분선·그림자</small></div><div class="color"><div class="swatch" style="background:#8DA432"></div><strong>브랜드 그린</strong><small>#8DA432<br>식물·연결 그래픽</small></div><div class="color"><div class="swatch" style="background:#F5F5F5"></div><strong>오프화이트</strong><small>#F5F5F5<br>카드·보조 면</small></div><div class="color"><div class="swatch" style="background:#FBF5F1"></div><strong>크림 아이보리</strong><small>#FBF5F1<br>기본 배경</small></div><div class="color"><div class="swatch" style="background:#FFF0D4"></div><strong>히어로 크림</strong><small>#FFF0D4<br>오렌지 위 큰 글자</small></div><div class="color"><div class="swatch" style="background:#241108"></div><strong>짙은 잉크</strong><small>#241108<br>오렌지 버튼 글자</small></div><div class="color"><div class="swatch" style="background:#FFF1CF"></div><strong>따뜻한 옐로</strong><small>#FFF1CF<br>세계관·제품 배경</small></div><div class="color"><div class="swatch" style="background:#EDF3D8"></div><strong>연한 그린</strong><small>#EDF3D8<br>돌봄·가치 배경</small></div><div class="color"><div class="swatch" style="background:#FCE4D5"></div><strong>연한 피치</strong><small>#FCE4D5<br>산책 배경</small></div></div></section><div class="grid"><section class="type"><h2 class="meta">히어로 타이포그래피 · Pretendard 900</h2><div class="hero-sample">어디에도 없던<br><span>우리 동네</span></div><small>제목 64–74px / 강조행 96–120px · 모바일 30–38px / 46–60px</small></section><section class="components"><h2>버튼 · 배경에 맞는 두 가지 조합</h2><div class="buttons"><button class="primary">온동네 알아보기</button><button class="secondary">산책 친구 찾기</button></div><div class="on-orange"><div class="buttons"><button class="primary">온동네 알아보기</button><button class="secondary">산책 친구 찾기</button></div></div><p style="font-size:14px;margin-top:12px">56px 높이 · 999px 모서리 · 좌우 26px<br>모바일 최소 48px · 호버 밑줄 · 포커스 외곽선</p></section></div><div class="bottom"><section class="panel"><h2>정보를 묶는 여백</h2><p>콘텐츠 최대 1440px<br>좌우 40px / 모바일 20px</p><div class="layout-rule"><span>제목·설명<br>12–24px</span><span>카드 간격<br>24px</span></div><p style="font-size:14px">섹션 내부 72–96px · 모바일 48–64px<br>섹션 사이 32px · 모바일 24px<br>카드 간격 모바일 16px</p></section><section class="card"><div class="image-demo"><img src="../site/assets/walk-dog.png" alt="반려견과 함께 산책하는 이웃 일러스트"></div><h3>동네 산책 친구</h3><p>반려견과 함께 걷는 길에서 이웃을 만나요.</p><small>카드 28px · 안쪽 24px · 그림자 6px · 이미지 22px</small></section><section class="panel tone"><h2>짧고 다정한 해요체</h2><blockquote>오늘 산책길에서 함께 걸을 동네 친구를 찾아봐요.</blockquote><p style="font-size:14px">가까운 이웃처럼 말을 건네고, 다음 행동은 구체적으로 안내해요.</p></section></div><p style="font-size:14px;margin-top:22px">공식 로고는 원본의 색·형태·비율을 유지합니다. 이 보드의 제목은 문서 표제이며 로고를 대체하지 않습니다.</p><details><summary>전체 규칙 보기 · 디자인 시스템 문서와 동일</summary><pre># 온동네 웹 디자인 시스템
+
+선택한 오렌지 히어로와 따뜻한 라인 일러스트를 기준으로 한다. 이 규칙은 페이지의 무드와 정보 위계를 맞추기 위한 가이드다. 화면마다 목적에 맞는 구도와 정보 밀도를 선택한다.
+
+## 1. 컬러
+
+기존 브랜드 팔레트와 공식 로고의 색·형태·비율을 유지한다. 로고는 원본 자산을 사용하며 텍스트나 새 그림으로 재제작하지 않는다. 원본 파일이 없으면 로고 삽입을 보류한다.
+
+| 컬러 | HEX | 역할 |
+| --- | --- | --- |
+| 브랜드 오렌지 | #F95700 | 대표 히어로 배경, 밝은 배경의 주요 버튼, 현재 선택 표시에만 사용 |
+| 브랜드 브라운 | #502A15 | 기본 제목·본문, 테두리, 오렌지 히어로의 주요 버튼 |
+| 브랜드 베이지 | #E5C39D | 구분선, 그림자, 일러스트의 따뜻한 면 |
+| 브랜드 그린 | #8DA432 | 식물 일러스트와 작은 연결 그래픽에만 사용 |
+| 오프화이트 | #F5F5F5 | 카드·보조 영역 |
+| 크림 아이보리 | #FBF5F1 | 기본 페이지 배경 |
+| 히어로 크림 | #FFF0D4 | 오렌지 위 큰 제목, 브라운 버튼 글자, 오렌지 위 보조 버튼 면 |
+| 짙은 잉크 | #241108 | 오렌지 버튼 위 글자 |
+| 따뜻한 옐로 | #FFF1CF | 세계관·제품 소개의 넓은 보조 배경 |
+| 연한 그린 | #EDF3D8 | 돌봄·브랜드 가치의 넓은 보조 배경 |
+| 연한 피치 | #FCE4D5 | 산책 커뮤니티의 넓은 보조 배경 |
+
+오렌지는 대표 히어로에서 넓게 쓰고, 일반 화면에서는 영역당 주요 행동 하나와 선택 상태에 집중한다. 그린을 일반 버튼이나 본문 글자색으로 사용하지 않는다. 보조 배경은 한 섹션에 하나만 선택한다. 작은 글자는 브라운으로 쓰며 오렌지 위 작은 크림색 문구는 피하고 크림색 면 또는 브라운 배경으로 대비를 확보한다. 선택 상태는 색과 함께 밑줄이나 문구로 구분한다.
+
+## 2. 타이포그래피
+
+모든 화면의 제목·본문·버튼·메뉴·보조 정보는 Pretendard로 통일한다. 공식 로고는 원본 형태를 유지한다. Pretendard 폰트 파일 경로는 [미정]이며, 실제 화면 제작 시 폰트를 로드한다. Pretendard를 불러올 수 없을 때는 시스템 산세리프를 사용한다.
+
+| 위계 | 데스크톱 | 모바일 | 굵기 | 줄높이 |
+| --- | --- | --- | --- | --- |
+| 히어로 제목 | 64–74px | 30–38px | 900 | 1.15 |
+| 히어로 강조행 | 96–120px | 46–60px | 900 | 1.13 |
+| 섹션 제목 H2 | 36–42px | 28–32px | 800 | 1.25 |
+| 카드 제목 H3 | 22px | 20px | 700 | 1.35 |
+| 본문 | 16–18px | 16px | 400 | 1.65 |
+| 버튼·메뉴 | 16px | 16px | 700–800 | 1.25 |
+| 보조 정보 | 14px | 14px | 500 | 1.5 |
+
+페이지당 H1은 하나. 제목은 자간 -0.04em, 본문은 0을 기본으로 한다. 큰 히어로는 -0.055em까지 허용한다. 문장 단위로 줄을 나누고 한글 단어가 잘리지 않게 한다. 긴 제목은 화면 폭에 맞춰 줄바꿈하며 강조행을 본문보다 확실히 크게 둔다.
+
+## 3. 레이아웃
+
+여백은 넉넉하게 쓰되 관련 정보는 가까이 묶는다. 콘텐츠 최대 폭 1440px, 좌우 여백 데스크톱 40px·모바일 20px. 768px 미만은 모바일 구성으로 전환한다.
+
+섹션 내부 상하 여백은 데스크톱 72–96px·모바일 48–64px. 섹션 사이 간격 32px·모바일 24px. 제목·설명·행동은 12–24px 간격, 카드 간격은 24px·모바일 16px. 설명 문장은 최대 약 540px 폭으로 제한한다.
+
+히어로는 중앙의 큰 제목과 가장자리의 강아지·이웃·동네 일러스트로 구성할 수 있다. 본문과 버튼 주변은 비워둔다. 다른 섹션은 목적에 따라 좌우 분할, 전체 폭 비주얼, 2–3열 카드 등을 선택한다. 모바일에서는 1열로 재배치한다. 배치 유형은 섹션의 목적과 정보량에 맞춰 고른다.
+
+## 4. 반복 요소
+
+- **주요 버튼** · 높이 56px, 좌우 패딩 26px, 모서리 999px, 글자 16px·800. 밝은 배경에서는 오렌지 면+잉크 글자, 오렌지 배경에서는 브라운 면+히어로 크림 글자.
+- **보조 버튼** · 높이 56px, 좌우 패딩 26px, 모서리 999px, 2px 브라운 테두리+브라운 글자. 오렌지 배경에서는 크림 면+브라운 글자. 모바일 버튼 높이는 최소 48px.
+- **버튼 상태** · 호버는 글자 밑줄. 키보드 포커스는 3px 바깥의 2px 외곽선으로 표시하며, 밝은 배경에서는 브라운·오렌지 배경에서는 크림 사용.
+- **카드** · 모서리 28px, 안쪽 여백 24px. 크림 또는 오프화이트 면에 베이지 그림자를 아래로 6px 적용. 정보가 적으면 테두리 없는 구성도 허용.
+- **이미지** · 기본 모서리 22px, 큰 비주얼 38px. 전체 배경형 히어로는 모서리 없이 화면을 채운다.
+- **큰 섹션 패널** · 모서리 38px. 카드의 기울임은 강조 카드 한 장에 최대 2도만 허용하며 본문은 기울이지 않는다.
+
+## 5. 분위기와 톤
+
+가까운 이웃이 먼저 말을 건네듯 짧고 다정한 해요체로 이야기하고, 다음 행동은 구체적으로 안내해요.
+
+**예시** “오늘 산책길에서 함께 걸을 동네 친구를 찾아봐요.”
+
+밝고 통통 튀되 시선을 끄는 요소는 큰 제목·일러스트·주요 행동에 모은다. 두꺼운 브라운 라인, 둥근 캐릭터와 여유 있는 여백을 사용한다. 확인되지 않은 신뢰 수치·후기·안전 보장은 만들지 않는다. 움직임을 도입할 때는 화면의 목적에 맞춰 별도로 정한다.
+</pre><p><a href="../docs/04-site-design-system.md">디자인 시스템 문서 열기</a></p></details></main></body></html>
