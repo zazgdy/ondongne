@@ -124,3 +124,74 @@ window.addEventListener('wheel', event => {
   const next = direction > 0 ? Math.floor(progress + 0.01) + 1 : Math.ceil(progress - 0.01) - 1;
   easeOutScroll(Math.max(start, Math.min(panelTop, start + next * step)));
 }, { passive: false });
+
+const corgiTrigger = document.querySelector('.corgi-trigger');
+const worldCopy = document.querySelector('#world-copy');
+const cardToggle = worldCopy.querySelector('.world-card-toggle');
+const cardFront = worldCopy.querySelector('.world-card-front');
+const cardBack = worldCopy.querySelector('.world-card-back');
+
+function flipWorldCard(flipped) {
+  worldCopy.classList.toggle('is-flipped', flipped);
+  cardToggle.setAttribute('aria-pressed', String(flipped));
+  cardFront.setAttribute('aria-hidden', String(flipped));
+  cardBack.setAttribute('aria-hidden', String(!flipped));
+}
+
+worldCopy.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') flipWorldCard(true);
+});
+worldCopy.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse') flipWorldCard(false);
+});
+cardToggle.addEventListener('click', () => {
+  flipWorldCard(cardToggle.getAttribute('aria-pressed') !== 'true');
+});
+let corgiCloseTimer;
+let corgiPinned = false;
+
+function setWorldCopy(open) {
+  clearTimeout(corgiCloseTimer);
+  worldCopy.hidden = !open;
+  if (!open) flipWorldCard(false);
+  corgiTrigger.setAttribute('aria-expanded', String(open));
+}
+
+function closeWorldCopy() {
+  corgiPinned = false;
+  setWorldCopy(false);
+}
+
+for (const element of [corgiTrigger, worldCopy]) {
+  element.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') setWorldCopy(true);
+  });
+  element.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse' && !corgiPinned && !corgiTrigger.matches(':focus-visible') && !worldCopy.matches(':focus-within')) {
+      corgiCloseTimer = setTimeout(() => setWorldCopy(false), 150);
+    }
+  });
+}
+
+corgiTrigger.addEventListener('focus', () => {
+  if (corgiTrigger.matches(':focus-visible')) setWorldCopy(true);
+});
+corgiTrigger.addEventListener('blur', event => {
+  if (!worldCopy.contains(event.relatedTarget)) closeWorldCopy();
+});
+worldCopy.addEventListener('focusout', event => {
+  if (!worldCopy.contains(event.relatedTarget) && event.relatedTarget !== corgiTrigger) closeWorldCopy();
+});
+corgiTrigger.addEventListener('click', () => {
+  corgiPinned = !corgiPinned;
+  setWorldCopy(corgiPinned);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !worldCopy.hidden) {
+    if (worldCopy.contains(document.activeElement)) corgiTrigger.focus({ preventScroll: true });
+    closeWorldCopy();
+  }
+});
+document.addEventListener('pointerdown', event => {
+  if (!corgiTrigger.contains(event.target) && !worldCopy.contains(event.target)) closeWorldCopy();
+});

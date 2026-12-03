@@ -46,10 +46,19 @@
 </div>
 </section>
 <section id="world" class="shell" aria-labelledby="world-title">
-<div class="content">
-<p class="index">온동네 소개</p>
-<h2 id="world-title">혼자 돌보던 일상에서, 함께 돌보는 동네로</h2>
-<p>온동네는 반려동물을 돌보는 가까운 이웃을 연결해요. 도움이 필요한 순간 서로 돌봄을 나누고, 산책길에서 새로운 이웃을 만나요.</p>
+<img class="world-image" src="assets/neighborhood-square.webp" width="1774" height="887" alt="반려동물과 이웃이 어울리는 온동네 마을 광장">
+<button class="corgi-trigger" type="button" aria-label="웰시코기에서 온동네 소개 보기" aria-expanded="false" aria-controls="world-copy"></button>
+<div id="world-copy" hidden>
+<button class="world-card-toggle" type="button" aria-label="온동네 소개 카드 뒤집기" aria-pressed="false" aria-controls="world-card-back"></button>
+<div class="world-card">
+<div class="world-card-face world-card-front">
+<p>온동네 ?</p>
+</div>
+<div class="world-card-face world-card-back" id="world-card-back" aria-hidden="true">
+<h2 id="world-title">혼자 돌보던 일상에서<br>함께 돌보는 동네로</h2>
+<p>온동네는 반려동물을 돌보는 가까운 이웃을 연결해요<br>도움이 필요한 순간 서로 돌봄을 나누고,<br>산책길에서 새로운 이웃을 만나요.</p>
+</div>
+</div>
 </div>
 </section>
 <section id="care" class="shell" aria-labelledby="care-title">

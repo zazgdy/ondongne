@@ -1,4 +1,12 @@
 @font-face {
+  font-family: "Griun Fromsol";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fromsol-intro.woff") format("woff");
+}
+
+@font-face {
   font-family: "히피체";
   font-style: normal;
   font-weight: 400;
@@ -123,7 +131,100 @@ main section:not(.hero) {
   padding: clamp(72px, 6vw, 96px) clamp(28px, 6vw, 96px);
   border-radius: 38px;
 }
-#world { background: var(--yellow); }
+#world { position: relative; container-type: size; background: var(--yellow); }
+#world > .world-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 1;
+}
+#world {
+  /* Match the image center crop at every viewport size. */
+  --world-image-width: max(100cqw, 200cqh);
+  --world-image-height: calc(var(--world-image-width) / 2);
+  --corgi-x: calc(50% - var(--world-image-width) * .052);
+  --corgi-y: calc(50% + var(--world-image-height) * .055);
+}
+.corgi-trigger {
+  position: absolute;
+  left: var(--corgi-x);
+  top: var(--corgi-y);
+  width: max(44px, calc(var(--world-image-width) * .055));
+  height: max(44px, calc(var(--world-image-height) * .1));
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.corgi-trigger:focus-visible {
+  outline: 3px solid var(--hero-cream);
+  box-shadow: 0 0 0 6px var(--brown);
+}
+#world-copy {
+  position: absolute;
+  left: clamp(50% - 16px, var(--corgi-x), 50% + 16px);
+  bottom: calc(100% - var(--corgi-y) + 18px);
+  z-index: 1;
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 32px));
+  perspective: 1000px;
+  opacity: 1;
+}
+.world-card-toggle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.world-card-toggle:focus-visible {
+  outline: 3px solid var(--brown);
+  outline-offset: 4px;
+}
+.world-card {
+  display: grid;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.world-card-face {
+  grid-area: 1 / 1;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  min-height: 192px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid rgb(255 240 212 / .75);
+  border-radius: 22px;
+  background: rgb(255 240 212 / .88);
+  box-shadow: 0 6px 24px rgb(36 17 8 / .24);
+  backface-visibility: hidden;
+}
+.world-card-front, #world .world-card-back h2 {
+  font-family: "Griun Fromsol", "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  font-weight: 400;
+}
+.world-card-front { font-size: clamp(1.35rem, 3vw, 2rem); }
+.world-card-back { transform: rotateY(180deg); }
+#world .world-card-back h2 { font-size: clamp(1.2rem, 3vw, 1.85rem); }
+.world-card-back p { font-size: calc(clamp(.85rem, 2.1vw, 1rem) - 1px); line-height: 1.5; }
+#world-copy.is-flipped .world-card { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-card { transition: transform 1.15s cubic-bezier(.18, .75, .22, 1) 100ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #world-copy.is-flipped .world-card, .world-card-back { transform: none; }
+  .world-card-face[aria-hidden="true"] { visibility: hidden; }
+}
+
 #kit { background: var(--cream); }
 #care { background: var(--light-green); }
 #philosophy { background: var(--orange); color: #241108; }
