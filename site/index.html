@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>온동네 | 가까운 이웃과 함께하는 반려동물 돌봄</title>
 <meta name="description" content="반려견 돌봄과 산책을 함께할 가까운 이웃, 매일의 산책을 위한 제품을 만나요.">
+<link rel="preload" href="assets/hippie-hero.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -34,10 +35,11 @@
 <div class="brand-illustration">
 <img src="assets/hero-december-poster.webp" width="1280" height="720" fetchpriority="high" alt="" onerror="this.style.visibility='hidden'">
 <video class="hero-video" data-src="assets/hero-december-video.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
+<video class="hero-scroll-video" data-src="assets/dog-scroll.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
 </div>
 <div class="copy">
 <h1 id="hero-title">
-<span class="title-first">어디에도 없던,</span> <span class="title-accent">우리 동네</span>
+<span class="title-first"><span class="title-line">어디에도 없던,</span></span> <span class="title-accent"><span class="title-line">우리 동네</span></span>
 </h1>
 <p>가까운 이웃과 함께하는 반려동물 돌봄</p>
 <div class="actions">
@@ -62,6 +64,8 @@
 </div>
 </div>
 </section>
+<section id="neighborhood-pair" aria-label="돌봄과 산책">
+<div class="neighborhood-track">
 <section id="care" class="shell" aria-labelledby="care-title">
 <div class="care-layout">
 <div class="content">
@@ -109,6 +113,12 @@
 <p>함께 산책하고, 동네 모임과 반려생활 이야기를 나눠요.</p>
 <a class="button" href="#kit">산책 제품 둘러보기</a>
 </div>
+</section>
+</div>
+<nav class="neighborhood-pages" aria-label="돌봄과 산책 화면 선택">
+<a href="#care" aria-label="03 돌봄 매칭" aria-current="page">03</a>
+<a href="#walk" aria-label="04 커뮤니티">04</a>
+</nav>
 </section>
 <section id="kit" class="shell" aria-labelledby="kit-title">
 <div class="content">

@@ -109,17 +109,60 @@ panelObserver.observe(header);
 for (const panel of panels) panelObserver.observe(panel);
 document.documentElement.classList.add('panel-overlap');
 
+const neighborhoodPair = document.querySelector('#neighborhood-pair');
+const neighborhoodPages = ['care', 'walk'];
+const neighborhoodLinks = [...neighborhoodPair.querySelectorAll('.neighborhood-pages a')];
+
+function selectNeighborhoodPage(page) {
+  neighborhoodPair.dataset.page = page;
+  for (const name of neighborhoodPages) document.getElementById(name).inert = name !== page;
+  for (const link of neighborhoodLinks) {
+    if (link.hash === `#${page}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+function syncNeighborhoodHash() {
+  const page = location.hash.slice(1);
+  if (neighborhoodPages.includes(page)) selectNeighborhoodPage(page);
+}
+
+selectNeighborhoodPage(location.hash === '#walk' ? 'walk' : 'care');
+window.addEventListener('hashchange', syncNeighborhoodHash);
+
+let neighborhoodSettleTimer;
+
+function queueNeighborhoodIndicator() {
+  neighborhoodPair.classList.remove('is-settled');
+  clearTimeout(neighborhoodSettleTimer);
+  neighborhoodSettleTimer = setTimeout(() => {
+    const index = panels.indexOf(neighborhoodPair);
+    const positions = panelPositions();
+    const bounds = neighborhoodPair.getBoundingClientRect();
+    const inSection = scrollY >= positions[index] - 1 && scrollY < positions[index + 1];
+    const fillsViewport = bounds.top <= 1 && bounds.bottom >= innerHeight - 1;
+    neighborhoodPair.classList.toggle('is-settled', inSection && fillsViewport);
+  }, 160);
+}
+
+window.addEventListener('scroll', queueNeighborhoodIndicator, { passive: true });
+window.addEventListener('resize', queueNeighborhoodIndicator);
+window.addEventListener('pageshow', queueNeighborhoodIndicator);
+queueNeighborhoodIndicator();
+
 // Sticky panels can be behind the visible panel. Use their original positions for anchors.
 document.addEventListener('click', event => {
   const link = event.target.closest('a[href^="#"]');
   if (!link || event.defaultPrevented || event.button !== 0 ||
       event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-  const index = panels.findIndex(panel => link.hash === `#${panel.id}`);
+  const target = document.getElementById(link.hash.slice(1));
+  const index = panels.findIndex(panel => panel === target || panel.contains(target));
   if (index < 0) return;
   event.preventDefault();
   stopScroll();
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-  const target = panels[index];
+  if (neighborhoodPages.includes(target.id)) selectNeighborhoodPage(target.id);
+  if (link.closest('.neighborhood-pages')) return;
   target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
   window.scrollTo({ top: panelPositions()[index], behavior: 'instant' });
@@ -240,3 +283,77 @@ for (const card of document.querySelectorAll('.care-card')) {
     if (event.key === 'Escape') showCareInfo(false);
   });
 }
+
+const scrollVideo = document.querySelector('.hero-scroll-video');
+const worldPanel = document.querySelector('#world');
+// Normalized paw-tip heights measured in the 24 fps source clip.
+const pawHeights = [1,1,1,1,0.9847,0.9778,0.9736,0.9736,0.9639,0.9597,0.9569,0.9569,0.9472,0.9431,0.9361,0.9361,0.9264,0.9194,0.9139,0.9139,0.9028,0.8958,0.8903,0.8903,0.8806,0.8736,0.8681,0.8681,0.8569,0.8514,0.8444,0.8444,0.8347,0.8278,0.8222,0.8236,0.8125,0.8069,0.8028,0.8028,0.7944,0.7889,0.7833,0.7833,0.775,0.7694,0.7639,0.7639,0.7542,0.7486,0.7431,0.7431,0.7333,0.725,0.7181,0.7181,0.7042,0.6972,0.6889,0.6903,0.6764,0.6681,0.6625,0.6625,0.65,0.6431,0.6361,0.6361,0.625,0.6167,0.6111,0.6111,0.5972,0.5903,0.5819,0.5819,0.5694,0.5625,0.5556,0.5556,0.5444,0.5375,0.5306,0.5306,0.5194,0.5139,0.5083,0.5083,0.4986,0.4917,0.4875,0.4861,0.4778,0.4722,0.4667,0.4667,0.4597,0.4542,0.45,0.45,0.4444,0.4389,0.4361,0.4361,0.4306,0.4278,0.425,0.425,0.4208,0.4181,0.4153,0.4153,0.4125,0.4097,0.4083,0.4083,0.4069,0.4042,0.4028,0.4028,0.4028];
+const lastPawFrame = pawHeights.length - 1;
+const pawFrameShare = .83;
+let pawScrollFrame = 0;
+let wantedPawFrame = 0;
+let pawSourceLoading = false;
+
+
+function renderPawScroll() {
+  pawScrollFrame = 0;
+  const worldTop = panelPositions()[1];
+  const naturalEdge = worldTop - window.scrollY;
+  const viewport = window.innerHeight;
+  const progress = 1 - naturalEdge / viewport;
+  if (motionPreference.matches || progress <= 0 || naturalEdge <= 0 || scrollVideo.error) {
+    scrollVideo.classList.remove('is-showing');
+    worldPanel.style.removeProperty('--paw-edge-offset');
+    return;
+  }
+
+  wantedPawFrame = Math.min(lastPawFrame, Math.round(progress / pawFrameShare * lastPawFrame));
+  if (scrollVideo.readyState < 2 || scrollVideo.seeking) return;
+  const displayedFrame = Math.min(lastPawFrame, Math.floor(scrollVideo.currentTime * 24));
+  const bounds = scrollVideo.getBoundingClientRect();
+  const imageHeight = Math.max(bounds.height, bounds.width * 720 / 1280);
+  const imageTop = bounds.top + (bounds.height - imageHeight) / 2;
+  const pawEdge = Math.min(viewport, Math.max(0, imageTop + (pawHeights[displayedFrame] + .105) * imageHeight));
+  const release = Math.max(0, (progress - pawFrameShare) / (1 - pawFrameShare));
+  const sectionEdge = pawEdge * (1 - release);
+  worldPanel.style.setProperty('--paw-edge-offset', `${sectionEdge - naturalEdge}px`);
+  const blend = Math.min(1, progress / .16);
+  scrollVideo.style.setProperty('--scroll-video-opacity', blend * blend * (3 - 2 * blend));
+  scrollVideo.classList.add('is-showing');
+
+  // Seek between frames and keep the section aligned to the frame already decoded.
+  if (wantedPawFrame !== displayedFrame) scrollVideo.currentTime = (wantedPawFrame + .15) / 24;
+}
+
+function queuePawScroll() {
+  if (!pawScrollFrame) pawScrollFrame = requestAnimationFrame(renderPawScroll);
+}
+
+function syncPawSource() {
+  if (!motionPreference.matches && !scrollVideo.hasAttribute('src') && !pawSourceLoading) {
+    const source = scrollVideo.dataset.src;
+    if (source.startsWith('data:')) {
+      scrollVideo.src = source;
+    } else {
+      // A complete Blob allows frame seeking on static hosts without byte ranges.
+      pawSourceLoading = true;
+      fetch(source)
+        .then(response => {
+          if (!response.ok) throw new Error('Unable to load scroll video');
+          return response.blob();
+        })
+        .then(video => { scrollVideo.src = URL.createObjectURL(video); })
+        .catch(() => {})
+        .finally(() => { pawSourceLoading = false; });
+    }
+  }
+  queuePawScroll();
+}
+
+scrollVideo.addEventListener('loadeddata', queuePawScroll);
+scrollVideo.addEventListener('seeked', queuePawScroll);
+scrollVideo.addEventListener('error', queuePawScroll);
+window.addEventListener('scroll', queuePawScroll, { passive: true });
+window.addEventListener('resize', queuePawScroll);
+motionPreference.addEventListener('change', syncPawSource);
+syncPawSource();
