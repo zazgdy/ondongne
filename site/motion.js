@@ -1,4 +1,28 @@
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const heroVideo = document.querySelector('.hero-video');
+
+function syncHeroPlayback() {
+  if (motionPreference.matches) {
+    heroVideo.pause();
+    if (heroVideo.hasAttribute('src')) {
+      heroVideo.removeAttribute('src');
+      heroVideo.load();
+    }
+    heroVideo.classList.remove('is-playing');
+    return;
+  }
+
+  if (!heroVideo.hasAttribute('src')) heroVideo.src = heroVideo.dataset.src;
+  heroVideo.play().catch(() => heroVideo.classList.remove('is-playing'));
+}
+
+heroVideo.addEventListener('playing', () => {
+  if (!motionPreference.matches) heroVideo.classList.add('is-playing');
+});
+heroVideo.addEventListener('error', () => heroVideo.classList.remove('is-playing'));
+motionPreference.addEventListener('change', syncHeroPlayback);
+syncHeroPlayback();
+
 const panels = [...document.querySelectorAll('main > section')];
 const header = document.querySelector('header');
 const wheelStepInterval = 180;
@@ -195,3 +219,24 @@ document.addEventListener('keydown', event => {
 document.addEventListener('pointerdown', event => {
   if (!corgiTrigger.contains(event.target) && !worldCopy.contains(event.target)) closeWorldCopy();
 });
+
+for (const card of document.querySelectorAll('.care-card')) {
+  const toggle = card.querySelector('.care-card-toggle');
+  const info = card.querySelector('.care-card-info');
+
+  function showCareInfo(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    info.setAttribute('aria-hidden', String(!open));
+  }
+
+  card.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showCareInfo(true);
+  });
+  card.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') showCareInfo(false);
+  });
+  toggle.addEventListener('click', () => showCareInfo(toggle.getAttribute('aria-expanded') !== 'true'));
+  toggle.addEventListener('keydown', event => {
+    if (event.key === 'Escape') showCareInfo(false);
+  });
+}
