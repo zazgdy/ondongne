@@ -174,7 +174,8 @@ window.addEventListener('wheel', event => {
 
   const position = window.scrollY;
   const direction = Math.sign(event.deltaY);
-  const panelTop = panelPositions().slice(1).find(top => {
+  // Native scrolling carries the hero into the second section.
+  const panelTop = panelPositions().slice(2).find(top => {
     const start = top - window.innerHeight;
     return direction > 0 ? position >= start - 1 && position < top - 1
       : position > start + 1 && position <= top + 1;
@@ -285,13 +286,11 @@ for (const card of document.querySelectorAll('.care-card')) {
 }
 
 const scrollVideo = document.querySelector('.hero-scroll-video');
-const worldPanel = document.querySelector('#world');
-// Normalized paw-tip heights measured in the 24 fps source clip.
-const pawHeights = [1,1,1,1,0.9847,0.9778,0.9736,0.9736,0.9639,0.9597,0.9569,0.9569,0.9472,0.9431,0.9361,0.9361,0.9264,0.9194,0.9139,0.9139,0.9028,0.8958,0.8903,0.8903,0.8806,0.8736,0.8681,0.8681,0.8569,0.8514,0.8444,0.8444,0.8347,0.8278,0.8222,0.8236,0.8125,0.8069,0.8028,0.8028,0.7944,0.7889,0.7833,0.7833,0.775,0.7694,0.7639,0.7639,0.7542,0.7486,0.7431,0.7431,0.7333,0.725,0.7181,0.7181,0.7042,0.6972,0.6889,0.6903,0.6764,0.6681,0.6625,0.6625,0.65,0.6431,0.6361,0.6361,0.625,0.6167,0.6111,0.6111,0.5972,0.5903,0.5819,0.5819,0.5694,0.5625,0.5556,0.5556,0.5444,0.5375,0.5306,0.5306,0.5194,0.5139,0.5083,0.5083,0.4986,0.4917,0.4875,0.4861,0.4778,0.4722,0.4667,0.4667,0.4597,0.4542,0.45,0.45,0.4444,0.4389,0.4361,0.4361,0.4306,0.4278,0.425,0.425,0.4208,0.4181,0.4153,0.4153,0.4125,0.4097,0.4083,0.4083,0.4069,0.4042,0.4028,0.4028,0.4028];
-const lastPawFrame = pawHeights.length - 1;
-const pawFrameShare = .83;
+// Last frame of the paw movement in the 24 fps source clip.
+const lastPawFrame = 120;
+// Normalized paw-tip height, sampled from the alpha mask every ten frames.
+const pawTipY = [1, .956, .9, .844, .8, .744, .678, .611, .544, .478, .444, .411, .4];
 let pawScrollFrame = 0;
-let wantedPawFrame = 0;
 let pawSourceLoading = false;
 
 
@@ -301,28 +300,33 @@ function renderPawScroll() {
   const naturalEdge = worldTop - window.scrollY;
   const viewport = window.innerHeight;
   const progress = 1 - naturalEdge / viewport;
-  if (motionPreference.matches || progress <= 0 || naturalEdge <= 0 || scrollVideo.error) {
+  if (motionPreference.matches || progress <= 0 || naturalEdge <= 0) {
     scrollVideo.classList.remove('is-showing');
-    worldPanel.style.removeProperty('--paw-edge-offset');
     return;
   }
 
-  wantedPawFrame = Math.min(lastPawFrame, Math.round(progress / pawFrameShare * lastPawFrame));
-  if (scrollVideo.readyState < 2 || scrollVideo.seeking) return;
-  const displayedFrame = Math.min(lastPawFrame, Math.floor(scrollVideo.currentTime * 24));
-  const bounds = scrollVideo.getBoundingClientRect();
-  const imageHeight = Math.max(bounds.height, bounds.width * 720 / 1280);
-  const imageTop = bounds.top + (bounds.height - imageHeight) / 2;
-  const pawEdge = Math.min(viewport, Math.max(0, imageTop + (pawHeights[displayedFrame] + .105) * imageHeight));
-  const release = Math.max(0, (progress - pawFrameShare) / (1 - pawFrameShare));
-  const sectionEdge = pawEdge * (1 - release);
-  worldPanel.style.setProperty('--paw-edge-offset', `${sectionEdge - naturalEdge}px`);
-  const blend = Math.min(1, progress / .16);
-  scrollVideo.style.setProperty('--scroll-video-opacity', blend * blend * (3 - 2 * blend));
+  if (scrollVideo.error || scrollVideo.readyState < 2) {
+    scrollVideo.classList.remove('is-showing');
+    return;
+  }
   scrollVideo.classList.add('is-showing');
 
-  // Seek between frames and keep the section aligned to the frame already decoded.
-  if (wantedPawFrame !== displayedFrame) scrollVideo.currentTime = (wantedPawFrame + .15) / 24;
+  const bounds = heroVideo.getBoundingClientRect();
+  const imageHeight = Math.max(bounds.height, bounds.width * 720 / 1280);
+  const imageTop = bounds.top + (bounds.height - imageHeight) / 2;
+  // Reveal the pad just above the edge as the rest of the leg is covered.
+  const tip = (naturalEdge - imageTop) / imageHeight - Math.min(progress * 1.85, .165);
+  const sample = pawTipY.findIndex(height => height <= tip);
+  let wantedPawFrame = lastPawFrame;
+  if (sample === 0) wantedPawFrame = 0;
+  if (sample > 0) {
+    const fraction = (pawTipY[sample - 1] - tip) / (pawTipY[sample - 1] - pawTipY[sample]);
+    wantedPawFrame = Math.round((sample - 1 + fraction) * 10);
+  }
+  const displayedFrame = Math.min(lastPawFrame, Math.floor(scrollVideo.currentTime * 24));
+  if (!scrollVideo.seeking && wantedPawFrame !== displayedFrame) {
+    scrollVideo.currentTime = (wantedPawFrame + .15) / 24;
+  }
 }
 
 function queuePawScroll() {

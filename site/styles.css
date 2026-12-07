@@ -273,21 +273,16 @@ h3 { font-size: 1.375rem; font-weight: 700; line-height: 1.35; letter-spacing: -
     overflow-clip-margin: .12em;
   }
   .hero h1 .title-line {
-    animation: hero-title-loop 5s linear infinite both;
+    animation: hero-title-enter .85s cubic-bezier(.22, 1, .36, 1) both;
   }
   .hero h1 > .title-accent .title-line {
     animation-delay: .3s;
   }
 }
 
-@keyframes hero-title-loop {
-  0% {
-    opacity: 1;
-    transform: translateY(120%);
-    animation-timing-function: cubic-bezier(.22, 1, .36, 1);
-  }
-  17%, 84% { opacity: 1; transform: translateY(0); }
-  96%, 100% { opacity: 0; transform: translateY(0); }
+@keyframes hero-title-enter {
+  from { transform: translateY(120%); }
+  to { transform: translateY(0); }
 }
 
 @media (width < 768px) {
@@ -481,7 +476,7 @@ main > section:not(.hero) h2 { font-size: clamp(2rem, 5vw, 4.5rem); }
 
 @media (prefers-reduced-motion: no-preference) {
   .panel-overlap main > .hero > .copy,
-  .panel-overlap main > section:not(.hero) > :not(.world-image, .neighborhood-track),
+  .panel-overlap main > section:not(.hero) > :not(.world-image, .hero-scroll-video, .neighborhood-track),
   .panel-overlap .neighborhood-track > section > * {
     opacity: var(--panel-content-opacity, 1);
   }
@@ -492,16 +487,15 @@ main > section:not(.hero) h2 { font-size: clamp(2rem, 5vw, 4.5rem); }
 
 .hero-scroll-video {
   position: absolute;
-  inset: 0;
+  inset: 20px 0 auto;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 32% center;
+  pointer-events: none;
   opacity: 0;
-  transition: opacity 180ms ease-out;
 }
-.hero-scroll-video.is-showing { opacity: var(--scroll-video-opacity, 1); }
-#world { translate: 0 var(--paw-edge-offset, 0px); }
+.hero-scroll-video.is-showing { opacity: 1; }
 
 main > #neighborhood-pair {
   position: relative;
