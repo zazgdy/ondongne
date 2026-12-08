@@ -25,6 +25,8 @@ syncHeroPlayback();
 
 const panels = [...document.querySelectorAll('main > section')];
 const header = document.querySelector('header');
+const careLayout = document.querySelector('#care .care-layout');
+const market = document.querySelector('#kit');
 const wheelStepInterval = 180;
 let lastWheelStep = -Infinity;
 let scrollFrame = 0;
@@ -52,6 +54,10 @@ function easeOutScroll(target) {
 }
 
 function measurePanels() {
+  // Use the rendered width of the care content, including its grid sizing.
+  const careWidth = careLayout.getBoundingClientRect().width;
+  const marketWidth = market.getBoundingClientRect().width;
+  market.style.setProperty('--market-inline-gutter', `${Math.max(0, (marketWidth - careWidth) / 2)}px`);
   document.documentElement.style.setProperty('--header-space', `${header.offsetHeight + 20}px`);
   for (const panel of panels) {
     panel.style.setProperty('--panel-height', `${panel.offsetHeight}px`);
@@ -109,6 +115,7 @@ queuePanelFade();
 measurePanels();
 const panelObserver = new ResizeObserver(measurePanels);
 panelObserver.observe(header);
+panelObserver.observe(careLayout);
 for (const panel of panels) panelObserver.observe(panel);
 document.documentElement.classList.add('panel-overlap');
 
@@ -267,26 +274,73 @@ document.addEventListener('pointerdown', event => {
   if (!corgiTrigger.contains(event.target) && !worldCopy.contains(event.target)) closeWorldCopy();
 });
 
-for (const card of document.querySelectorAll('.care-card')) {
-  const toggle = card.querySelector('.care-card-toggle');
-  const info = card.querySelector('.care-card-info');
+const careTrack = document.querySelector('.care-ui-track');
+const careSteps = [...document.querySelectorAll('.care-ui-progress button')];
 
-  function showCareInfo(open) {
-    toggle.setAttribute('aria-expanded', String(open));
-    info.setAttribute('aria-hidden', String(!open));
-  }
+const careCarousel = careTrack.closest('.care-details');
+const careAutoplayDelay = 2500;
+const careLoopSlide = careTrack.firstElementChild.cloneNode(true);
+careLoopSlide.setAttribute('aria-hidden', 'true');
+careLoopSlide.inert = true;
+careTrack.append(careLoopSlide);
+let careAutoplayTimer;
+let careTrackVisible = false;
 
-  card.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'mouse') showCareInfo(true);
-  });
-  card.addEventListener('pointerleave', event => {
-    if (event.pointerType === 'mouse') showCareInfo(false);
-  });
-  toggle.addEventListener('click', () => showCareInfo(toggle.getAttribute('aria-expanded') !== 'true'));
-  toggle.addEventListener('keydown', event => {
-    if (event.key === 'Escape') showCareInfo(false);
-  });
+function showCareSlide(index, behavior) {
+  const left = index === careSteps.length
+    ? careTrack.scrollWidth - careTrack.clientWidth
+    : careTrack.children[index].getBoundingClientRect().left
+      - careTrack.firstElementChild.getBoundingClientRect().left;
+  careTrack.scrollTo({ left, behavior });
 }
+
+function queueCareAutoplay() {
+  clearTimeout(careAutoplayTimer);
+  if (!careTrackVisible || document.hidden || motionPreference.matches) return;
+  careAutoplayTimer = setTimeout(() => {
+    const bounds = careTrack.getBoundingClientRect();
+    const visibleSlide = document.elementFromPoint(
+      bounds.left + bounds.width / 2, bounds.top + bounds.height / 2
+    );
+    if (careTrack.contains(visibleSlide) && !careCarousel.matches(':hover, :focus-within')) {
+      const active = Math.round(careTrack.scrollLeft / careTrack.clientWidth);
+      showCareSlide(Math.min(active + 1, careSteps.length), 'smooth');
+    }
+    queueCareAutoplay();
+  }, careAutoplayDelay);
+}
+
+careSteps.forEach((button, index) => {
+  button.addEventListener('click', () => {
+    const active = Math.round(careTrack.scrollLeft / careTrack.clientWidth);
+    const wrapsForward = index === 0 && active === careSteps.length - 1 && !motionPreference.matches;
+    showCareSlide(wrapsForward ? careSteps.length : index, motionPreference.matches ? 'instant' : 'smooth');
+    queueCareAutoplay();
+  });
+});
+
+careTrack.addEventListener('scroll', () => {
+  if (!careTrack.clientWidth) return;
+  const end = careTrack.scrollWidth - careTrack.clientWidth;
+  if (end > 0 && careTrack.scrollLeft >= end - 1) {
+    // The clone and the first slide look identical when the track resets.
+    careTrack.scrollTo({ left: 0, behavior: 'instant' });
+  }
+  const active = Math.round(careTrack.scrollLeft / careTrack.clientWidth) % careSteps.length;
+  careSteps.forEach((button, index) => {
+    if (index === active) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+  queueCareAutoplay();
+}, { passive: true });
+
+const careVisibilityObserver = new IntersectionObserver(([entry]) => {
+  careTrackVisible = entry.isIntersecting;
+  queueCareAutoplay();
+}, { threshold: .5 });
+careVisibilityObserver.observe(careTrack);
+document.addEventListener('visibilitychange', queueCareAutoplay);
+motionPreference.addEventListener('change', queueCareAutoplay);
 
 const scrollVideo = document.querySelector('.hero-scroll-video');
 // Last frame of the paw movement in the 24 fps source clip.

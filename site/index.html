@@ -72,37 +72,19 @@
 <h2 id="care-title">돌봄이 필요한 날,<br>동네 이웃과 연결돼요</h2>
 <p>반려견 돌봄이 필요한 날, 동네 이웃과 연결되는 방법을 알아봐요.<br>실시간 돌봄 소통으로 돌봄 중에도 반려견 소식을 나눌 수 있어요.</p>
 </div>
-<div class="care-details">
-<article class="care-card" aria-labelledby="care-card-title-1">
-<button type="button" class="care-card-toggle" aria-labelledby="care-card-title-1" aria-expanded="false" aria-controls="care-card-info-1"></button>
-<div class="care-card-heading">
-<span class="care-card-number" aria-hidden="true">01</span>
-<h3 id="care-card-title-1">동네 돌봄 매칭</h3>
+<div class="care-details" role="region" aria-label="돌봄 서비스 화면 미리보기">
+<div class="care-ui-progress" role="group" aria-label="미리보기 화면 선택">
+<button type="button" aria-label="1. 우리 강아지를 소개해요" aria-current="true"></button>
+<button type="button" aria-label="2. 어떤 돌봄이 필요하세요?"></button>
+<button type="button" aria-label="3. 우리 동네 이웃을 찾았어요"></button>
+<button type="button" aria-label="4. 좋은 이웃을 만났어요!"></button>
 </div>
-<div class="care-card-info" id="care-card-info-1" aria-hidden="true">
-<p>반려견 돌봄이 필요한 보호자와 동네 이웃을 연결해요.</p>
+<div class="care-ui-track" tabindex="0" aria-label="좌우로 움직여 돌봄 화면 보기">
+<div class="care-ui-slide"><img src="assets/care-ui/1.png?v=2" alt="우리 강아지를 소개해요" width="1988" height="4320"></div>
+<div class="care-ui-slide"><img src="assets/care-ui/2.png?v=2" alt="어떤 돌봄이 필요하세요?" width="1988" height="4320"></div>
+<div class="care-ui-slide"><img src="assets/care-ui/3.png?v=2" alt="우리 동네 이웃을 찾았어요" width="1988" height="4320"></div>
+<div class="care-ui-slide"><img src="assets/care-ui/4.png?v=2" alt="좋은 이웃을 만났어요!" width="1988" height="4320"></div>
 </div>
-</article>
-<article class="care-card" aria-labelledby="care-card-title-2">
-<button type="button" class="care-card-toggle" aria-labelledby="care-card-title-2" aria-expanded="false" aria-controls="care-card-info-2"></button>
-<div class="care-card-heading">
-<span class="care-card-number" aria-hidden="true">02</span>
-<h3 id="care-card-title-2">신뢰 LEVEL</h3>
-</div>
-<div class="care-card-info" id="care-card-info-2" aria-hidden="true">
-<p>돌봄을 맡기기 전에, 신뢰 LEVEL에서 어떤 정보를 확인할 수 있는지 알아봐요.</p>
-</div>
-</article>
-<article class="care-card" aria-labelledby="care-card-title-3">
-<button type="button" class="care-card-toggle" aria-labelledby="care-card-title-3" aria-expanded="false" aria-controls="care-card-info-3"></button>
-<div class="care-card-heading">
-<span class="care-card-number" aria-hidden="true">03</span>
-<h3 id="care-card-title-3">실시간 돌봄 소통</h3>
-</div>
-<div class="care-card-info" id="care-card-info-3" aria-hidden="true">
-<p>돌봄 중에도 반려견의 소식을 나눠요.</p>
-</div>
-</article>
 </div>
 </div>
 </section>
@@ -116,8 +98,8 @@
 </section>
 </div>
 <nav class="neighborhood-pages" aria-label="돌봄과 산책 화면 선택">
-<a href="#care" aria-label="03 돌봄 매칭" aria-current="page">03</a>
-<a href="#walk" aria-label="04 커뮤니티">04</a>
+<a href="#care" aria-label="03 돌봄 매칭" aria-current="page"><span aria-hidden="true"></span></a>
+<a href="#walk" aria-label="04 커뮤니티"><span aria-hidden="true"></span></a>
 </nav>
 </section>
 <section id="kit" class="shell" aria-labelledby="kit-title">
@@ -135,22 +117,22 @@
 <div class="market-carousel">
 <div class="market-track">
 <div class="market-card-group">
-<div class="market-card"><img src="assets/market/bowl.webp" width="800" height="1000" alt="온동네 반려동물 그릇" decoding="async"></div>
-<div class="market-card"><img src="assets/market/leash.webp" width="800" height="1000" alt="온동네 오렌지 리드줄" decoding="async"></div>
-<div class="market-card"><img src="assets/market/brush.webp" width="800" height="1000" alt="온동네 반려동물 브러시" decoding="async"></div>
-<div class="market-card"><img src="assets/market/walk-bottle.webp" width="800" height="1000" alt="온동네 산책 물통" decoding="async"></div>
-<div class="market-card"><img src="assets/market/paw-balm.webp" width="800" height="1000" alt="온동네 발바닥 보습 스틱과 패키지" decoding="async"></div>
-<div class="market-card"><img src="assets/market/training-pads.webp" width="800" height="1000" alt="온동네 트레이닝 패드와 패키지" decoding="async"></div>
-<div class="market-card"><img src="assets/market/poop-bag.webp" width="800" height="1000" alt="온동네 배변봉투 케이스" decoding="async"></div>
+<div class="market-card"><img src="assets/market/bowl.png" width="1024" height="1024" alt="온동네 반려동물 그릇" decoding="async"></div>
+<div class="market-card"><img src="assets/market/leash.png" width="1024" height="1024" alt="온동네 오렌지 리드줄" decoding="async"></div>
+<div class="market-card"><img src="assets/market/brush.png" width="1024" height="1536" alt="온동네 반려동물 브러시" decoding="async"></div>
+<div class="market-card"><img src="assets/market/walk-bottle.png" width="1024" height="1024" alt="온동네 산책 물통" decoding="async"></div>
+<div class="market-card"><img src="assets/market/paw-balm.png" width="1536" height="1024" alt="온동네 발바닥 보습 스틱과 패키지" decoding="async"></div>
+<div class="market-card"><img src="assets/market/training-pads.png" width="1536" height="1024" alt="온동네 트레이닝 패드와 패키지" decoding="async"></div>
+<div class="market-card"><img src="assets/market/poop-bag.png" width="1024" height="1024" alt="온동네 배변봉투 케이스" decoding="async"></div>
 </div>
 <div class="market-card-group" aria-hidden="true">
-<div class="market-card"><img src="assets/market/bowl.webp" width="800" height="1000" alt="" decoding="async"></div>
-<div class="market-card"><img src="assets/market/leash.webp" width="800" height="1000" alt="" decoding="async"></div>
-<div class="market-card"><img src="assets/market/brush.webp" width="800" height="1000" alt="" decoding="async"></div>
-<div class="market-card"><img src="assets/market/walk-bottle.webp" width="800" height="1000" alt="" decoding="async"></div>
-<div class="market-card"><img src="assets/market/paw-balm.webp" width="800" height="1000" alt="" decoding="async"></div>
-<div class="market-card"><img src="assets/market/training-pads.webp" width="800" height="1000" alt="" decoding="async"></div>
-<div class="market-card"><img src="assets/market/poop-bag.webp" width="800" height="1000" alt="" decoding="async"></div>
+<div class="market-card"><img src="assets/market/bowl.png" width="1024" height="1024" alt="" decoding="async"></div>
+<div class="market-card"><img src="assets/market/leash.png" width="1024" height="1024" alt="" decoding="async"></div>
+<div class="market-card"><img src="assets/market/brush.png" width="1024" height="1536" alt="" decoding="async"></div>
+<div class="market-card"><img src="assets/market/walk-bottle.png" width="1024" height="1024" alt="" decoding="async"></div>
+<div class="market-card"><img src="assets/market/paw-balm.png" width="1536" height="1024" alt="" decoding="async"></div>
+<div class="market-card"><img src="assets/market/training-pads.png" width="1536" height="1024" alt="" decoding="async"></div>
+<div class="market-card"><img src="assets/market/poop-bag.png" width="1024" height="1024" alt="" decoding="async"></div>
 </div>
 </div>
 </div>
