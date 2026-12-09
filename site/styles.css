@@ -397,10 +397,14 @@ main > section:not(.hero) h2 { font-size: clamp(2rem, 5vw, 4.5rem); }
   justify-items: center;
 }
 
-.care-layer {
+.care-scene, .care-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.care-scene {
+  z-index: -1;
+  isolation: isolate;
 }
 .care-layer::before, .care-layer::after {
   content: "";
@@ -482,19 +486,19 @@ main > section:not(.hero) h2 { font-size: clamp(2rem, 5vw, 4.5rem); }
 }
 .care-ui-slide:first-child:not([aria-hidden]), .care-ui-slide[aria-hidden="false"] { visibility: visible; }
 @media (prefers-reduced-motion: no-preference) {
-  .care-ui-slide.is-entering .care-peach { animation: care-rise 660ms cubic-bezier(.22,.68,.2,1) both; }
+  .care-ui-slide.is-entering .care-scene { animation: care-rise 660ms cubic-bezier(.22,.68,.2,1) both; }
   .care-ui-slide.is-entering .care-figures { animation: care-grow 660ms ease-out both; }
   .care-ui-slide.is-entering img { animation: care-turn 740ms cubic-bezier(.4,0,.2,1) both; }
   .care-ui-slide.is-leaving { visibility: visible; z-index: -1; animation: care-leave 280ms ease-out both; }
-  .care-ui-slide.is-leaving .care-layer { visibility: hidden; }
+  .care-ui-slide.is-leaving .care-scene { visibility: hidden; }
 }
 @keyframes care-rise {
-  from { transform: translateY(calc(var(--direction) * 100%)); opacity: 0; }
+  from { transform: translateY(calc(var(--direction) * 12%)); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
 @keyframes care-grow {
-  from { transform: scale(.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from { transform: scale(.95); }
+  to { transform: scale(1); }
 }
 @keyframes care-turn {
   from { transform: perspective(1200px) rotateY(calc(var(--direction) * -360deg)); opacity: 0; }
