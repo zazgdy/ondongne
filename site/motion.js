@@ -184,6 +184,11 @@ window.addEventListener('wheel', event => {
 
   const position = window.scrollY;
   const direction = Math.sign(event.deltaY);
+  if (neighborhoodPair.dataset.page === 'walk') {
+    const positions = panelPositions();
+    const index = panels.indexOf(neighborhoodPair);
+    if (position >= positions[index] - 1 && position < positions[index + 1]) return;
+  }
   // Native scrolling carries the hero into the second section.
   const panelTop = panelPositions().slice(2).find(top => {
     const start = top - window.innerHeight;
@@ -277,70 +282,192 @@ document.addEventListener('pointerdown', event => {
 const careTrack = document.querySelector('.care-ui-track');
 const careSteps = [...document.querySelectorAll('.care-ui-progress button')];
 
-const careCarousel = careTrack.closest('.care-details');
-const careAutoplayDelay = 2500;
-const careLoopSlide = careTrack.firstElementChild.cloneNode(true);
-careLoopSlide.setAttribute('aria-hidden', 'true');
-careLoopSlide.inert = true;
-careTrack.append(careLoopSlide);
-let careAutoplayTimer;
-let careTrackVisible = false;
+const careSlides = [...careTrack.children];
+let activeCareStep = 0;
 
-function showCareSlide(index, behavior) {
-  const left = index === careSteps.length
-    ? careTrack.scrollWidth - careTrack.clientWidth
-    : careTrack.children[index].getBoundingClientRect().left
-      - careTrack.firstElementChild.getBoundingClientRect().left;
-  careTrack.scrollTo({ left, behavior });
+function showCareSlide(index, direction = Math.sign(index - activeCareStep)) {
+  if (index < 0 || index >= careSlides.length || index === activeCareStep) return false;
+  careTrack.dataset.direction = direction < 0 ? 'back' : 'forward';
+  careSlides.forEach((slide, i) => {
+    slide.classList.toggle('is-leaving', i === activeCareStep);
+    slide.classList.toggle('is-entering', i === index);
+    slide.setAttribute('aria-hidden', String(i !== index));
+    careSteps[i].setAttribute('aria-current', String(i === index));
+  });
+  activeCareStep = index;
+  return true;
 }
 
-function queueCareAutoplay() {
-  clearTimeout(careAutoplayTimer);
-  if (!careTrackVisible || document.hidden || motionPreference.matches) return;
-  careAutoplayTimer = setTimeout(() => {
-    const bounds = careTrack.getBoundingClientRect();
-    const visibleSlide = document.elementFromPoint(
-      bounds.left + bounds.width / 2, bounds.top + bounds.height / 2
-    );
-    if (careTrack.contains(visibleSlide) && !careCarousel.matches(':hover, :focus-within')) {
-      const active = Math.round(careTrack.scrollLeft / careTrack.clientWidth);
-      showCareSlide(Math.min(active + 1, careSteps.length), 'smooth');
-    }
-    queueCareAutoplay();
-  }, careAutoplayDelay);
-}
-
-careSteps.forEach((button, index) => {
-  button.addEventListener('click', () => {
-    const active = Math.round(careTrack.scrollLeft / careTrack.clientWidth);
-    const wrapsForward = index === 0 && active === careSteps.length - 1 && !motionPreference.matches;
-    showCareSlide(wrapsForward ? careSteps.length : index, motionPreference.matches ? 'instant' : 'smooth');
-    queueCareAutoplay();
+careSlides.forEach((slide, i) => {
+  slide.setAttribute('aria-hidden', String(i !== 0));
+  slide.addEventListener('animationend', event => {
+    if (event.animationName === 'care-leave') slide.classList.remove('is-leaving');
   });
 });
+careSteps.forEach((button, index) => button.addEventListener('click', () => showCareSlide(index)));
+const careSection = careTrack.closest('#care');
+const carePanelIndex = panels.indexOf(neighborhoodPair);
+function canScrollCareSlides() {
+  const positions = panelPositions();
+  return neighborhoodPair.dataset.page === 'care' &&
+    scrollY >= positions[carePanelIndex] - 1 && scrollY < positions[carePanelIndex + 1];
+}
 
-careTrack.addEventListener('scroll', () => {
-  if (!careTrack.clientWidth) return;
-  const end = careTrack.scrollWidth - careTrack.clientWidth;
-  if (end > 0 && careTrack.scrollLeft >= end - 1) {
-    // The clone and the first slide look identical when the track resets.
-    careTrack.scrollTo({ left: 0, behavior: 'instant' });
+// A wheel gesture belongs to the panel where it began, including its momentum tail.
+let lastWheelEvent = -Infinity;
+let wheelStartedInCare = false;
+let wheelChangedSlide = false;
+window.addEventListener('wheel', event => {
+  if (event.timeStamp - lastWheelEvent > 250) {
+    wheelStartedInCare = careSection.contains(event.target) && canScrollCareSlides();
+    wheelChangedSlide = false;
   }
-  const active = Math.round(careTrack.scrollLeft / careTrack.clientWidth) % careSteps.length;
-  careSteps.forEach((button, index) => {
-    if (index === active) button.setAttribute('aria-current', 'true');
-    else button.removeAttribute('aria-current');
-  });
-  queueCareAutoplay();
-}, { passive: true });
+  lastWheelEvent = event.timeStamp;
+}, { capture: true, passive: true });
 
-const careVisibilityObserver = new IntersectionObserver(([entry]) => {
-  careTrackVisible = entry.isIntersecting;
-  queueCareAutoplay();
-}, { threshold: .5 });
-careVisibilityObserver.observe(careTrack);
-document.addEventListener('visibilitychange', queueCareAutoplay);
-motionPreference.addEventListener('change', queueCareAutoplay);
+careSection.addEventListener('wheel', event => {
+  if (!event.cancelable || event.ctrlKey || event.shiftKey ||
+      Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !canScrollCareSlides()) return;
+  if (!wheelStartedInCare || wheelChangedSlide) {
+    event.preventDefault();
+    return;
+  }
+  const next = activeCareStep + Math.sign(event.deltaY);
+  if (showCareSlide(next)) {
+    event.preventDefault();
+    wheelChangedSlide = true;
+  }
+}, { passive: false });
+careTrack.addEventListener('keydown', event => {
+  const direction = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
+  if (direction && showCareSlide(activeCareStep + direction)) event.preventDefault();
+});
+let touchStart;
+careTrack.addEventListener('touchstart', event => {
+  touchStart = event.touches.length === 1 && canScrollCareSlides() ? event.touches[0] : null;
+}, { passive: true });
+careTrack.addEventListener('touchmove', event => {
+  if (!touchStart || event.touches.length !== 1) return;
+  const dx = touchStart.clientX - event.touches[0].clientX;
+  const dy = touchStart.clientY - event.touches[0].clientY;
+  const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+  const next = activeCareStep + Math.sign(delta);
+  if (next < 0 || next >= careSlides.length || !event.cancelable) return;
+  event.preventDefault();
+  if (Math.abs(delta) >= 32) { showCareSlide(next); touchStart = null; }
+}, { passive: false });
+
+// Community UI focus is independent of the paired panels and the care slider.
+const communityShowcase = document.querySelector('#walk .community-showcase');
+const communityChoices = [...communityShowcase.querySelectorAll('.community-choice')];
+const communityMessages = [...document.querySelectorAll('#walk .community-message')];
+const communityMobile = matchMedia('(width < 640px)');
+const communityEase = 'cubic-bezier(.22, 1, .36, 1)';
+let communityActive = 1;
+let communityEntered = false;
+let communityScrollTarget = null;
+let communityScrollTimer;
+
+function selectCommunity(index, animate = true) {
+  communityShowcase.classList.toggle('is-interacting', index !== 1);
+  if (index === communityActive) return;
+
+  const previous = communityMessages[communityActive];
+  const current = communityMessages[index];
+  const outgoing = [...previous.children].map(element => ({
+    element, opacity: getComputedStyle(element).opacity, transform: getComputedStyle(element).transform
+  }));
+  communityActive = index;
+  communityChoices.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === index)));
+  communityMessages.forEach((message, i) => {
+    message.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    message.classList.toggle('is-active', i === index);
+    message.setAttribute('aria-hidden', String(i !== index));
+  });
+  if (!animate || motionPreference.matches) return;
+
+  for (const { element, opacity, transform } of outgoing) {
+    element.animate([{ opacity, transform }, { opacity: 0, transform: 'translateY(-8px)' }],
+      { duration: 300, easing: communityEase });
+  }
+  // Keep the outgoing layer visible while its children fade, without affecting grid height.
+  previous.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 300 });
+  [...current.children].forEach((element, i) => {
+    element.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 320, delay: i * 80, easing: communityEase, fill: 'backwards' });
+  });
+}
+
+function centerCommunity(index, behavior) {
+  const item = communityChoices[index].parentElement.getBoundingClientRect();
+  const track = communityShowcase.getBoundingClientRect();
+  communityScrollTarget = index;
+  communityShowcase.scrollTo({
+    left: communityShowcase.scrollLeft + item.left - track.left + (item.width - track.width) / 2,
+    behavior
+  });
+}
+
+communityChoices.forEach((choice, index) => {
+  choice.addEventListener('pointerenter', event => {
+    if (communityEntered && !communityMobile.matches && event.pointerType === 'mouse') {
+      selectCommunity(index);
+      communityShowcase.classList.add('is-interacting');
+    }
+  });
+  choice.addEventListener('click', () => {
+    selectCommunity(index);
+    if (communityMobile.matches) centerCommunity(index, motionPreference.matches ? 'instant' : 'smooth');
+  });
+});
+communityShowcase.addEventListener('pointerleave', event => {
+  if (!communityMobile.matches && event.pointerType === 'mouse' &&
+      !communityShowcase.querySelector(':focus-visible')) selectCommunity(1);
+});
+communityShowcase.addEventListener('pointerdown', () => { communityScrollTarget = null; });
+communityShowcase.addEventListener('scroll', () => {
+  if (!communityMobile.matches) return;
+  clearTimeout(communityScrollTimer);
+  communityScrollTimer = setTimeout(() => {
+    if (communityScrollTarget !== null) {
+      communityScrollTarget = null;
+      return;
+    }
+    const track = communityShowcase.getBoundingClientRect();
+    const center = track.left + track.width / 2;
+    const distances = communityChoices.map(choice => {
+      const item = choice.parentElement.getBoundingClientRect();
+      return Math.abs(center - item.left - item.width / 2);
+    });
+    selectCommunity(distances.indexOf(Math.min(...distances)));
+  }, 100);
+}, { passive: true });
+function positionCommunity() {
+  communityScrollTarget = null;
+  if (communityMobile.matches) centerCommunity(communityActive, 'instant');
+}
+communityMobile.addEventListener('change', positionCommunity);
+requestAnimationFrame(positionCommunity);
+
+if (motionPreference.matches) communityEntered = true;
+else {
+  communityShowcase.classList.add('is-pending');
+  const communityEntry = new IntersectionObserver(([entry]) => {
+    if (entry.intersectionRatio < .45) return;
+    communityEntry.disconnect();
+    communityShowcase.classList.replace('is-pending', 'is-entering');
+    setTimeout(() => {
+      communityShowcase.classList.remove('is-entering');
+      communityEntered = true;
+      const hovered = communityChoices.findIndex(choice => choice.matches(':hover'));
+      if (!communityMobile.matches && hovered >= 0 && matchMedia('(hover: hover)').matches) {
+        selectCommunity(hovered);
+        communityShowcase.classList.add('is-interacting');
+      }
+    }, 800);
+  }, { threshold: .45 });
+  communityEntry.observe(communityShowcase);
+}
 
 const scrollVideo = document.querySelector('.hero-scroll-video');
 // Last frame of the paw movement in the 24 fps source clip.

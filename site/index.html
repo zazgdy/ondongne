@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>온동네 | 가까운 이웃과 함께하는 반려동물 돌봄</title>
 <meta name="description" content="반려견 돌봄과 산책을 함께할 가까운 이웃, 매일의 산책을 위한 제품을 만나요.">
-<link rel="preload" href="assets/hippie-hero.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/hippie-hero.woff?v=2" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -16,13 +16,7 @@
 </div>
 <ul class="menu">
 <li>
-<a href="#world">소개</a>
-</li>
-<li>
-<a href="#care">돌봄 매칭</a>
-</li>
-<li>
-<a href="#walk">커뮤니티</a>
+<a href="#world">서비스 소개</a>
 </li>
 <li>
 <a href="#kit">스토어</a>
@@ -70,7 +64,7 @@
 <div class="care-layout">
 <div class="content">
 <h2 id="care-title">돌봄이 필요한 날,<br>동네 이웃과 연결돼요</h2>
-<p>반려견 돌봄이 필요한 날, 동네 이웃과 연결되는 방법을 알아봐요.<br>실시간 돌봄 소통으로 돌봄 중에도 반려견 소식을 나눌 수 있어요.</p>
+<p>반려견 돌봄이 필요한 순간,<br>동네 이웃과 실시간 매칭해 보세요.</p>
 </div>
 <div class="care-details" role="region" aria-label="돌봄 서비스 화면 미리보기">
 <div class="care-ui-progress" role="group" aria-label="미리보기 화면 선택">
@@ -79,21 +73,60 @@
 <button type="button" aria-label="3. 우리 동네 이웃을 찾았어요"></button>
 <button type="button" aria-label="4. 좋은 이웃을 만났어요!"></button>
 </div>
-<div class="care-ui-track" tabindex="0" aria-label="좌우로 움직여 돌봄 화면 보기">
-<div class="care-ui-slide"><img src="assets/care-ui/1.png?v=2" alt="우리 강아지를 소개해요" width="1988" height="4320"></div>
-<div class="care-ui-slide"><img src="assets/care-ui/2.png?v=2" alt="어떤 돌봄이 필요하세요?" width="1988" height="4320"></div>
-<div class="care-ui-slide"><img src="assets/care-ui/3.png?v=2" alt="우리 동네 이웃을 찾았어요" width="1988" height="4320"></div>
-<div class="care-ui-slide"><img src="assets/care-ui/4.png?v=2" alt="좋은 이웃을 만났어요!" width="1988" height="4320"></div>
+<div class="care-ui-track" tabindex="0" aria-label="스크롤하거나 방향키로 돌봄 화면 보기">
+<div class="care-ui-slide">
+<div class="care-scene" aria-hidden="true">
+<span class="care-layer care-peach" aria-hidden="true">
+<svg viewBox="0 0 100 752" preserveAspectRatio="none" focusable="false"><path fill="#fdcfb2" d="M0 14 C32 8 67 56 100 54 V704 C66 698 32 698 0 703 Z"/></svg>
+</span>
+<span class="care-layer care-figures" aria-hidden="true"></span>
+</div>
+<img src="assets/care-ui/1.png?v=2" alt="우리 강아지를 소개해요" width="1988" height="4320">
+</div>
+<div class="care-ui-slide">
+<div class="care-scene" aria-hidden="true">
+<span class="care-layer care-peach" aria-hidden="true">
+<svg viewBox="0 0 100 716" preserveAspectRatio="none" focusable="false"><path fill="#fccfae" d="M0 159 C36 167 66 125 100 106 V659 C62 657 35 627 0 633 Z"/></svg>
+</span>
+<span class="care-layer care-figures" aria-hidden="true"></span>
+</div>
+<img src="assets/care-ui/2.png?v=2" alt="어떤 돌봄이 필요하세요?" width="1988" height="4320">
+</div>
+<div class="care-ui-slide">
+<div class="care-scene" aria-hidden="true">
+<span class="care-layer care-peach" aria-hidden="true">
+<svg viewBox="0 0 100 716" preserveAspectRatio="none" focusable="false"><path fill="#fcceb2" d="M0 108 C35 108 68 94 100 78 V638 C65 642 34 623 0 621 Z"/></svg>
+</span>
+<span class="care-layer care-figures" aria-hidden="true"></span>
+</div>
+<img src="assets/care-ui/3.png?v=2" alt="우리 동네 이웃을 찾았어요" width="1988" height="4320">
+</div>
+<div class="care-ui-slide">
+<div class="care-scene" aria-hidden="true">
+<span class="care-layer care-peach" aria-hidden="true">
+<svg viewBox="0 0 100 716" preserveAspectRatio="none" focusable="false"><path fill="#fbcbae" d="M0 74 C34 70 69 83 100 100 V640 C67 629 35 628 0 635 Z"/></svg>
+</span>
+<span class="care-layer care-figures" aria-hidden="true"></span>
+</div>
+<img src="assets/care-ui/4.png?v=2" alt="좋은 이웃을 만났어요!" width="1988" height="4320">
+</div>
 </div>
 </div>
 </div>
 </section>
 <section id="walk" class="shell" aria-labelledby="walk-title">
-<div class="content">
-<p class="index">온동네 커뮤니티</p>
-<h2 id="walk-title">함께 걸을 산책 친구를 찾아봐요</h2>
-<p>함께 산책하고, 동네 모임과 반려생활 이야기를 나눠요.</p>
-<a class="button" href="#kit">산책 제품 둘러보기</a>
+<div class="community-showcase" role="group" aria-label="커뮤니티 화면 선택">
+<div class="community-panel"><button class="community-choice" type="button" aria-label="온동네 모임" aria-pressed="false"><span class="community-frame"><img src="assets/community/gatherings.jpg" alt="" width="1608" height="3496" decoding="async"></span></button></div>
+<div class="community-panel"><button class="community-choice" type="button" aria-label="커뮤니티 홈" aria-pressed="true"><span class="community-frame"><img src="assets/community/home.jpg" alt="" width="1608" height="3496" decoding="async"></span></button></div>
+<div class="community-panel"><button class="community-choice" type="button" aria-label="산책 친구 찾기" aria-pressed="false"><span class="community-frame"><img src="assets/community/walk-friends.jpg" alt="" width="1608" height="3496" decoding="async"></span></button></div>
+</div>
+<div class="community-copy">
+<p id="walk-title" class="index">온동네 커뮤니티</p>
+<div class="community-copy-stack" aria-live="polite">
+<div class="community-message" aria-hidden="true"><h2>가까운 이웃과 함께해요</h2><p>동네 산책 모임에서 새로운 이웃을 만나고,<br>반려생활의 즐거움을 함께 나눠요.</p></div>
+<div class="community-message is-active" aria-hidden="false"><h2>반려생활의 즐거움을 나눠요</h2><p>함께 산책하고, 동네 모임과<br>반려생활 이야기를 나눠요.</p></div>
+<div class="community-message" aria-hidden="true"><h2>함께 걸을 산책 친구를 찾아봐요</h2><p>우리 동네에서 반려견과 함께<br>산책할 친구를 찾아보세요.</p></div>
+</div>
 </div>
 </section>
 </div>
@@ -104,8 +137,11 @@
 </section>
 <section id="kit" class="shell" aria-labelledby="kit-title">
 <div class="market-intro">
+<div class="market-intro-copy">
 <h2 id="kit-title">온동네 마켓</h2>
 <p>산책과 돌봄에 필요한 반려생활용품을 모았어요.</p>
+</div>
+<button class="market-app-button" type="button" disabled title="앱 링크 준비 중">앱에서 더보기</button>
 </div>
 <ul hidden class="product-list" aria-label="제품 목록">
 <li>웰컴키트</li>
