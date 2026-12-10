@@ -27,6 +27,23 @@ const panels = [...document.querySelectorAll('main > section')];
 const header = document.querySelector('header');
 const careLayout = document.querySelector('#care .care-layout');
 const market = document.querySelector('#kit');
+const marketFilters = market.querySelector('.market-filters');
+const marketFilterButtons = [...marketFilters.querySelectorAll('button')];
+const marketCards = [...market.querySelectorAll('.market-card')];
+
+marketFilters.addEventListener('click', event => {
+  const button = event.target.closest('button[data-market-filter]');
+  if (!button) return;
+  const filter = button.dataset.marketFilter;
+  for (const option of marketFilterButtons) {
+    option.setAttribute('aria-pressed', String(option === button));
+  }
+  for (const card of marketCards) {
+    card.classList.toggle('is-filtered-out', filter !== 'all' && card.dataset.marketCategory !== filter);
+  }
+});
+marketFilters.hidden = false;
+
 const wheelStepInterval = 180;
 let lastWheelStep = -Infinity;
 let scrollFrame = 0;
