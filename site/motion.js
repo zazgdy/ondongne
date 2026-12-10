@@ -27,6 +27,22 @@ const panels = [...document.querySelectorAll('main > section')];
 const header = document.querySelector('header');
 const careLayout = document.querySelector('#care .care-layout');
 const market = document.querySelector('#kit');
+const marketFilters = market.querySelector('.market-filters');
+const marketFilterButtons = [...marketFilters.querySelectorAll('button')];
+const marketCards = [...market.querySelectorAll('.market-card')];
+
+marketFilters.addEventListener('click', event => {
+  const button = event.target.closest('button[data-market-filter]');
+  if (!button) return;
+  const filter = button.dataset.marketFilter;
+  for (const option of marketFilterButtons) {
+    option.setAttribute('aria-pressed', String(option === button));
+  }
+  for (const card of marketCards) {
+    card.classList.toggle('is-filtered-out', filter !== 'all' && card.dataset.marketCategory !== filter);
+  }
+});
+marketFilters.hidden = false;
 const wheelStepInterval = 180;
 let lastWheelStep = -Infinity;
 let scrollFrame = 0;
@@ -58,7 +74,6 @@ function measurePanels() {
   const careWidth = careLayout.getBoundingClientRect().width;
   const marketWidth = market.getBoundingClientRect().width;
   market.style.setProperty('--market-inline-gutter', `${Math.max(0, (marketWidth - careWidth) / 2)}px`);
-  document.documentElement.style.setProperty('--header-space', `${header.offsetHeight + 20}px`);
   for (const panel of panels) {
     panel.style.setProperty('--panel-height', `${panel.offsetHeight}px`);
   }
@@ -75,10 +90,12 @@ function panelPositions() {
 
 function updatePanelFade() {
   fadeFrame = 0;
+  const position = window.scrollY;
+  const compact = position > 65;
+  header.classList.toggle('is-compact', compact);
   const menuBottom = header.querySelector('.menu').getBoundingClientRect().bottom;
   const nextSectionTop = panels[1].getBoundingClientRect().top;
-  header.classList.toggle('is-over-hero', nextSectionTop >= menuBottom);
-  const position = window.scrollY;
+  header.classList.toggle('is-over-hero', !compact && nextSectionTop >= menuBottom);
   const height = window.innerHeight;
   const positions = motionPreference.matches ? [] : panelPositions();
   const index = positions.findIndex(
@@ -114,7 +131,6 @@ queuePanelFade();
 
 measurePanels();
 const panelObserver = new ResizeObserver(measurePanels);
-panelObserver.observe(header);
 panelObserver.observe(careLayout);
 for (const panel of panels) panelObserver.observe(panel);
 document.documentElement.classList.add('panel-overlap');
