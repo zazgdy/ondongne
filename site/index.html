@@ -6,7 +6,7 @@
 <title>온동네 | 가까운 이웃과 함께하는 반려동물 돌봄</title>
 <meta name="description" content="반려견 돌봄과 산책을 함께할 가까운 이웃, 매일의 산책을 위한 제품을 만나요.">
 <link rel="preload" href="assets/hippie-hero.woff?v=2" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="styles.css?v=header-background-fade">
+<link rel="stylesheet" href="styles.css?v=mobile-care-autoplay">
 </head>
 <body>
 <header>
@@ -36,14 +36,29 @@
 <span class="title-first"><span class="title-line">어디에도 없던,</span></span> <span class="title-accent"><span class="title-line">우리 동네</span></span>
 </h1>
 <p>가까운 이웃과 함께하는 반려동물 돌봄</p>
-<div class="actions">
-<a class="button" href="#world">온동네 알아보기</a>
-<a class="button" href="#walk">산책 친구 찾기</a>
+<button class="hero-download" type="button" aria-expanded="false" aria-controls="download-popover" aria-haspopup="dialog">
+  <span>온동네 앱 다운로드</span>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>
+  </svg>
+</button>
+<div class="download-popover" id="download-popover" popover="manual" role="dialog" aria-labelledby="download-title" aria-describedby="download-demo">
+  <p id="download-title">온동네와 함께해요!</p>
+  <p id="download-demo">시연용 · 다운로드 링크 준비 중</p>
+  <button class="download-store" type="button" data-store="apple">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.1 12.4c0-2 1.6-3.1 1.7-3.2-1-1.5-2.6-1.7-3.2-1.7-1.4-.2-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.8 1.1 1.6 2.2 2.8 2.1 1.1 0 1.6-.7 3-.7s1.8.7 3 .7 2-1 2.7-2.1c.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.3-.9-2.3-3.6zM14.9 6c.6-.8 1.1-1.8 1-2.9-.9.1-2 .6-2.7 1.4-.6.7-1.2 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg><span>App Store</span><svg class="download-store-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>
+  </button>
+  <button class="download-store" type="button" data-store="google">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3.5v17l9-8.5zm1.6-.8 9 8.5 3-2.8zm0 18.6 12-5.7-3-2.8zm13.5-6.4 2.2-1c1-.5 1-1.8 0-2.3l-2.2-1-3.4 2.4z"/></svg><span>Google Play</span><svg class="download-store-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>
+  </button>
 </div>
 </div>
 </section>
 <section id="world" class="shell" aria-labelledby="world-title">
-<img class="world-image" src="assets/neighborhood-square.webp" width="1774" height="887" alt="반려동물과 이웃이 어울리는 온동네 마을 광장">
+<picture class="world-image">
+<source media="(width < 768px)" srcset="assets/neighborhood-square-mobile.png" width="1086" height="1448">
+<img src="assets/neighborhood-square.webp" width="1774" height="887" alt="반려동물과 이웃이 어울리는 온동네 마을 광장">
+</picture>
 <button class="corgi-trigger" type="button" aria-label="웰시코기에서 온동네 소개 보기" aria-expanded="false" aria-controls="world-copy"></button>
 <div id="world-copy" hidden>
 <button class="world-card-toggle" type="button" aria-label="온동네 소개 카드 뒤집기" aria-pressed="false" aria-controls="world-card-back"></button>
@@ -53,7 +68,8 @@
 </div>
 <div class="world-card-face world-card-back" id="world-card-back" aria-hidden="true">
 <h2 id="world-title">혼자 돌보던 일상에서<br>함께 돌보는 동네로</h2>
-<p>온동네는 반려동물을 돌보는 가까운 이웃을 연결해요<br>도움이 필요한 순간 서로 돌봄을 나누고,<br>산책길에서 새로운 이웃을 만나요.</p>
+<p class="world-copy-desktop">온동네는 반려동물을 돌보는 가까운 이웃을 연결해요<br>도움이 필요한 순간 서로 돌봄을 나누고,<br>산책길에서 새로운 이웃을 만나요.</p>
+<p class="world-copy-mobile">온동네는 반려동물을 돌보는 가까운 이웃을 연결해요.<br>도움이 필요한 순간 서로 돌봄을 나누고,<br>산책길에서 새로운 이웃을 만나요.</p>
 </div>
 </div>
 </div>
@@ -141,7 +157,6 @@
 <h2 id="kit-title">온동네 마켓</h2>
 <p>산책과 돌봄에 필요한 반려생활용품을 모았어요.</p>
 </div>
-<button class="market-app-button" type="button" disabled title="앱 링크 준비 중">앱에서 더보기</button>
 </div>
 <div class="market-filters" role="group" aria-label="제품 용도" hidden>
   <button type="button" data-market-filter="all" aria-pressed="true" aria-controls="market-products">전체</button>
@@ -279,9 +294,8 @@
 </section>
 <section id="philosophy" class="shell" aria-labelledby="philosophy-title">
 <div class="content">
-<p class="index">온동네가 전하는 마음</p>
 <h2 id="philosophy-title">함께 사는 동네를 생각해요</h2>
-<p>산책과 돌봄을 나누며, 반려견과 이웃이 편안하게 어울리는 동네를 만들어가요.</p>
+<p>돌봄을 나누며 반려견과 이웃이<br>편안하게 어울리는 동네를 만들어요.</p>
 </div>
 </section>
 </main>
@@ -316,7 +330,7 @@
   </div>
 </div>
 </footer>
-<script src="motion.js?v=compact-header">
+<script src="motion.js?v=mobile-care-autoplay">
 </script>
 </body>
 </html>

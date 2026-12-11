@@ -27,6 +27,8 @@ const panels = [...document.querySelectorAll('main > section')];
 const header = document.querySelector('header');
 const careLayout = document.querySelector('#care .care-layout');
 const market = document.querySelector('#kit');
+const closingPanel = document.querySelector('#philosophy');
+const mobileClosing = window.matchMedia('(width < 768px)');
 const marketFilters = market.querySelector('.market-filters');
 const marketFilterButtons = [...marketFilters.querySelectorAll('button')];
 const marketCards = [...market.querySelectorAll('.market-card')];
@@ -97,6 +99,12 @@ function updatePanelFade() {
   const nextSectionTop = panels[1].getBoundingClientRect().top;
   header.classList.toggle('is-over-hero', !compact && nextSectionTop >= menuBottom);
   const height = window.innerHeight;
+  if (mobileClosing.matches && !motionPreference.matches) {
+    const closingTop = closingPanel.getBoundingClientRect().top;
+    market.classList.toggle('is-behind-closing', closingTop < height && closingTop < market.getBoundingClientRect().bottom);
+  } else {
+    market.classList.remove('is-behind-closing');
+  }
   const positions = motionPreference.matches ? [] : panelPositions();
   const index = positions.findIndex(
     (top, panelIndex) => panelIndex > 0 && position > top - height && position < top
@@ -206,7 +214,8 @@ window.addEventListener('wheel', event => {
     if (position >= positions[index] - 1 && position < positions[index + 1]) return;
   }
   // Native scrolling carries the hero into the second section.
-  const panelTop = panelPositions().slice(2).find(top => {
+  const panelTop = panelPositions().find((top, index) => {
+    if (index < 2 || (careMobile.matches && panels[index] === neighborhoodPair)) return false;
     const start = top - window.innerHeight;
     return direction > 0 ? position >= start - 1 && position < top - 1
       : position > start + 1 && position <= top + 1;
@@ -342,7 +351,7 @@ window.addEventListener('wheel', event => {
 }, { capture: true, passive: true });
 
 careSection.addEventListener('wheel', event => {
-  if (!event.cancelable || event.ctrlKey || event.shiftKey ||
+  if (careMobile.matches || !event.cancelable || event.ctrlKey || event.shiftKey ||
       Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !canScrollCareSlides()) return;
   if (!wheelStartedInCare || wheelChangedSlide) {
     event.preventDefault();
@@ -358,17 +367,55 @@ careTrack.addEventListener('keydown', event => {
   const direction = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[event.key];
   if (direction && showCareSlide(activeCareStep + direction)) event.preventDefault();
 });
+const careMobile = matchMedia('(width < 768px)');
+const careAutoplayDelay = 2800;
+let careAutoplayTimer;
+
+function syncCareAutoplay() {
+  const shouldPlay = careMobile.matches && !motionPreference.matches &&
+    !document.hidden && canScrollCareSlides() && !careSection.querySelector(':focus-visible');
+  if (!shouldPlay) {
+    clearTimeout(careAutoplayTimer);
+    careAutoplayTimer = undefined;
+  } else if (careAutoplayTimer === undefined) {
+    careAutoplayTimer = setTimeout(() => {
+      careAutoplayTimer = undefined;
+      showCareSlide((activeCareStep + 1) % careSlides.length, 1);
+      syncCareAutoplay();
+    }, careAutoplayDelay);
+  }
+}
+
+careSteps.forEach(button => button.addEventListener('click', () => {
+  clearTimeout(careAutoplayTimer);
+  careAutoplayTimer = undefined;
+  syncCareAutoplay();
+}));
+careSection.addEventListener('focusin', syncCareAutoplay);
+careSection.addEventListener('focusout', () => requestAnimationFrame(syncCareAutoplay));
+window.addEventListener('scroll', syncCareAutoplay, { passive: true });
+window.addEventListener('resize', syncCareAutoplay);
+document.addEventListener('visibilitychange', syncCareAutoplay);
+careMobile.addEventListener('change', syncCareAutoplay);
+motionPreference.addEventListener('change', syncCareAutoplay);
+new MutationObserver(syncCareAutoplay).observe(neighborhoodPair, {
+  attributes: true,
+  attributeFilter: ['data-page']
+});
+syncCareAutoplay();
+
 let touchStart;
 careTrack.addEventListener('touchstart', event => {
-  touchStart = event.touches.length === 1 && canScrollCareSlides() ? event.touches[0] : null;
+  touchStart = !careMobile.matches && event.touches.length === 1 && canScrollCareSlides()
+    ? event.touches[0] : null;
 }, { passive: true });
 careTrack.addEventListener('touchmove', event => {
-  if (!touchStart || event.touches.length !== 1) return;
+  if (!touchStart || event.touches.length !== 1 || !event.cancelable) return;
   const dx = touchStart.clientX - event.touches[0].clientX;
   const dy = touchStart.clientY - event.touches[0].clientY;
   const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
   const next = activeCareStep + Math.sign(delta);
-  if (next < 0 || next >= careSlides.length || !event.cancelable) return;
+  if (next < 0 || next >= careSlides.length) return;
   event.preventDefault();
   if (Math.abs(delta) >= 32) { showCareSlide(next); touchStart = null; }
 }, { passive: false });
@@ -486,6 +533,18 @@ else {
 }
 
 const scrollVideo = document.querySelector('.hero-scroll-video');
+// Use image alpha at 390px so the paw never paints an opaque video layer.
+const mobilePawWidth = window.matchMedia('(width: 390px)');
+const mobilePawFrames = new Image();
+const mobilePaw = document.createElement('canvas');
+mobilePaw.className = scrollVideo.className;
+mobilePaw.width = 1280;
+mobilePaw.height = 720;
+mobilePaw.setAttribute('aria-hidden', 'true');
+scrollVideo.after(mobilePaw);
+const mobilePawContext = mobilePaw.getContext('2d');
+let mobilePawFrame = -1;
+const mobilePawSource = 'assets/dog-paw-mobile.webp';
 // Last frame of the paw movement in the 24 fps source clip.
 const lastPawFrame = 120;
 // Normalized paw-tip height, sampled from the alpha mask every ten frames.
@@ -502,14 +561,22 @@ function renderPawScroll() {
   const progress = 1 - naturalEdge / viewport;
   if (motionPreference.matches || progress <= 0 || naturalEdge <= 0) {
     scrollVideo.classList.remove('is-showing');
+    mobilePaw.classList.remove('is-showing');
     return;
   }
 
-  if (scrollVideo.error || scrollVideo.readyState < 2) {
+  const useMobilePaw = mobilePawWidth.matches;
+  if (useMobilePaw) {
+    scrollVideo.classList.remove('is-showing');
+    if (!mobilePawContext || !mobilePawFrames.naturalWidth) return;
+  } else {
+    mobilePaw.classList.remove('is-showing');
+  }
+
+  if (!useMobilePaw && (scrollVideo.error || scrollVideo.readyState < 2)) {
     scrollVideo.classList.remove('is-showing');
     return;
   }
-  scrollVideo.classList.add('is-showing');
 
   const bounds = heroVideo.getBoundingClientRect();
   const imageHeight = Math.max(bounds.height, bounds.width * 720 / 1280);
@@ -523,6 +590,19 @@ function renderPawScroll() {
     const fraction = (pawTipY[sample - 1] - tip) / (pawTipY[sample - 1] - pawTipY[sample]);
     wantedPawFrame = Math.round((sample - 1 + fraction) * 10);
   }
+  if (useMobilePaw) {
+    if (wantedPawFrame !== mobilePawFrame) {
+      mobilePawContext.clearRect(0, 0, 1280, 720);
+      mobilePawContext.drawImage(mobilePawFrames,
+        wantedPawFrame % 11 * 286, Math.floor(wantedPawFrame / 11) * 327, 286, 327,
+        411, 284, 381, 436);
+      mobilePawFrame = wantedPawFrame;
+    }
+    mobilePaw.classList.add('is-showing');
+    return;
+  }
+
+  scrollVideo.classList.add('is-showing');
   const displayedFrame = Math.min(lastPawFrame, Math.floor(scrollVideo.currentTime * 24));
   if (!scrollVideo.seeking && wantedPawFrame !== displayedFrame) {
     scrollVideo.currentTime = (wantedPawFrame + .15) / 24;
@@ -534,6 +614,11 @@ function queuePawScroll() {
 }
 
 function syncPawSource() {
+  if (!motionPreference.matches && mobilePawWidth.matches) {
+    if (!mobilePawFrames.hasAttribute('src')) mobilePawFrames.src = mobilePawSource;
+    queuePawScroll();
+    return;
+  }
   if (!motionPreference.matches && !scrollVideo.hasAttribute('src') && !pawSourceLoading) {
     const source = scrollVideo.dataset.src;
     if (source.startsWith('data:')) {
@@ -554,6 +639,8 @@ function syncPawSource() {
   queuePawScroll();
 }
 
+mobilePawFrames.addEventListener('load', queuePawScroll);
+mobilePawWidth.addEventListener('change', syncPawSource);
 scrollVideo.addEventListener('loadeddata', queuePawScroll);
 scrollVideo.addEventListener('seeked', queuePawScroll);
 scrollVideo.addEventListener('error', queuePawScroll);
@@ -561,3 +648,97 @@ window.addEventListener('scroll', queuePawScroll, { passive: true });
 window.addEventListener('resize', queuePawScroll);
 motionPreference.addEventListener('change', syncPawSource);
 syncPawSource();
+
+// Store URLs remain unset until the official download destinations are available.
+const downloadUrls = { apple: null, google: null };
+const downloadCta = document.querySelector('.hero-download');
+const downloadPopover = document.querySelector('#download-popover');
+const downloadOptions = [...downloadPopover.querySelectorAll('.download-store')];
+let downloadPress;
+let downloadCloseTimer;
+
+function placeDownloadPopover() {
+  const anchor = downloadCta.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const left = viewport?.offsetLeft ?? 0;
+  const top = viewport?.offsetTop ?? 0;
+  const right = left + (viewport?.width ?? document.documentElement.clientWidth);
+  const bottom = top + (viewport?.height ?? window.innerHeight);
+  const width = downloadPopover.offsetWidth;
+  const height = downloadPopover.offsetHeight;
+  const above = anchor.bottom + 14 + height > bottom - 12 && anchor.top - 14 - height >= top + 12;
+  downloadPopover.toggleAttribute('data-above', above);
+  const x = anchor.left + (anchor.width - width) / 2;
+  const y = above ? anchor.top - height - 14 : anchor.bottom + 14;
+  downloadPopover.style.left = `${Math.max(left + 12, Math.min(x, right - width - 12))}px`;
+  downloadPopover.style.top = `${Math.max(top + 12, Math.min(y, bottom - height - 12))}px`;
+}
+
+function hideDownloadPopover() {
+  clearTimeout(downloadCloseTimer);
+  if (downloadPopover.matches(':popover-open')) downloadPopover.hidePopover();
+  downloadPopover.classList.remove('is-closing');
+}
+
+function closeDownloadPopover(restoreFocus = false) {
+  downloadPress?.cancel();
+  if (downloadCta.getAttribute('aria-expanded') !== 'true') return;
+  downloadCta.setAttribute('aria-expanded', 'false');
+  if (restoreFocus || downloadPopover.contains(document.activeElement)) {
+    downloadCta.focus({ preventScroll: true });
+  }
+  downloadPopover.inert = true;
+  if (motionPreference.matches) hideDownloadPopover();
+  else {
+    downloadPopover.classList.add('is-closing');
+    downloadCloseTimer = setTimeout(hideDownloadPopover, 240);
+  }
+}
+
+downloadCta.addEventListener('click', async () => {
+  if (downloadPress || downloadCta.getAttribute('aria-expanded') === 'true') {
+    closeDownloadPopover();
+    return;
+  }
+  hideDownloadPopover();
+  if (!motionPreference.matches) {
+    downloadPress = downloadCta.animate([
+      { scale: getComputedStyle(downloadCta).scale },
+      { scale: '.96', offset: .42 },
+      { scale: '1' }
+    ], { duration: 180, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    try { await downloadPress.finished; }
+    catch { return; }
+    finally { downloadPress = null; }
+  }
+
+  downloadPopover.inert = false;
+  downloadCta.setAttribute('aria-expanded', 'true');
+  downloadPopover.showPopover();
+  placeDownloadPopover();
+  downloadOptions[0].focus({ preventScroll: true });
+});
+
+downloadOptions.forEach(option => option.addEventListener('click', () => {
+  closeDownloadPopover(true);
+  const url = downloadUrls[option.dataset.store];
+  if (url) window.location.assign(url);
+}));
+
+document.addEventListener('click', event => {
+  if (!downloadCta.contains(event.target) && !downloadPopover.contains(event.target)) closeDownloadPopover();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || (!downloadPress && downloadCta.getAttribute('aria-expanded') !== 'true')) return;
+  event.preventDefault();
+  closeDownloadPopover(true);
+});
+function syncDownloadPopover() {
+  if (downloadCta.getAttribute('aria-expanded') !== 'true') return;
+  const bounds = downloadCta.getBoundingClientRect();
+  if (bounds.bottom < 0 || bounds.top > window.innerHeight) closeDownloadPopover();
+  else placeDownloadPopover();
+}
+window.addEventListener('resize', syncDownloadPopover);
+window.addEventListener('scroll', syncDownloadPopover, { passive: true });
+window.visualViewport?.addEventListener('resize', syncDownloadPopover);
